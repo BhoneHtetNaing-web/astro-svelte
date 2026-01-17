@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model AppSettings {
+  id              String @id @default(uuid())
+  stripeSecretKey String
+}
+
+model User {
+  id       Int     @id @default(autoincrement())
+  name     String
+  email    String  @unique
+  password String
+  role     Role    @default(USER)
+  orders   Order[]
+}
+
+model Product {
+  id     Int         @id @default(autoincrement())
+  name   String
+  price  Float
+  image  String
+  stock  Int
+  orders OrderItem[]
+}
+
+model Order {
+  id           Int         @id @default(autoincrement())
+  user         User        @relation(fields: [userId], references: [id])
+  userId       Int
+  items        OrderItem[]
+  total        Float
+  status       OrderStatus @default(PENDING_PAYMENT)
+  paymentImage String?
+  createdAt    DateTime    @default(now())
+  expiredAt    DateTime    @default(now())
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  product   Product @relation(fields: [productId], references: [id])
+  orderId   Int
+  productId Int
+  qty       Int
+  price     Float
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model AdminLog {
+  id            Int         @id @default(autoincrement())
+  adminId       Int
+  action        String
+  orderId       Int?
+  createdAt     DateTime    @default(now())
+  expiredAt     DateTime    @default(now())
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  SHIPPED
+  PROCESSING
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  KBZ_PAY
+  WAVE_PAY
+  CASH_ON_DELIVERY
+}

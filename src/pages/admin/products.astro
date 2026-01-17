@@ -1,0 +1,8 @@
+---
+// src/pages/admin/products.astro
+import MainLayout from '@src/layouts/MainLayout.astro';
+import ProductAdmin from '../../components/admin/ProductAdmin.svelte';
+---
+<MainLayout>
+    <ProductAdmin client:load />
+</MainLayout>

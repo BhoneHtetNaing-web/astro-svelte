@@ -1,0 +1,15 @@
+---
+import '../styles/global.css';
+// src/layouts/MainLayout.astro
+import Header from '../components/layout/Header.svelte';
+import Footer from '../components/layout/Footer.svelte';
+---
+<html lang="en">
+    <body class="bg-gray-100">
+        <Header client:load />
+        <main class="min-h-screen container mx-auto p-4">
+            <slot />
+        </main>
+        <Footer client:load />
+    </body>
+</html>
